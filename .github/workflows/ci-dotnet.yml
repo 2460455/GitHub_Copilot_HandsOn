@@ -1,0 +1,32 @@
+
+name: .NET CI
+on:
+  push:
+    paths:
+      - '**/server-dotnet/**'
+      - '.github/workflows/ci-dotnet.yml'
+  pull_request:
+    paths:
+      - '**/server-dotnet/**'
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Restore, Build & Test
+        run: |
+          for s in $(find . -type f -name '*.csproj' -path '*/server-dotnet/*.csproj' -printf '%h
+'); do
+            echo "Building $s";
+            (cd "$s" && dotnet restore && dotnet build -c Release && dotnet test -c Release);
+          done
+      - name: SonarQube Scan (optional)
+        if: ${{ secrets.SONAR_TOKEN != '' }}
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+        run: echo "Integrate SonarScanner for MSBuild in your solution (see README)."

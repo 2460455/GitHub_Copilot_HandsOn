@@ -1,0 +1,39 @@
+
+name: Java CI
+on:
+  push:
+    paths:
+      - '**/server-java/**'
+      - '.github/workflows/ci-java.yml'
+  pull_request:
+    paths:
+      - '**/server-java/**'
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build & Test (Maven)
+        run: |
+          for d in $(find . -type f -name pom.xml -path '*/server-java/pom.xml' -printf '%h
+'); do
+            echo "Building $d";
+            (cd "$d" && mvn -B verify);
+          done
+      - name: SonarQube Scan (optional)
+        if: ${{ secrets.SONAR_TOKEN != '' }}
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+        run: |
+          pip install sonar-scanner-cli || true
+          for d in $(find . -type f -name sonar-project.properties -path '*/server-java/sonar-project.properties' -printf '%h
+'); do
+            echo "Scanning $d";
+            (cd "$d" && sonar-scanner -Dsonar.login=$SONAR_TOKEN -Dsonar.host.url=$SONAR_HOST_URL);
+          done

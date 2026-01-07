@@ -1,0 +1,31 @@
+
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Algorithm Client</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <h1>Algorithm Client</h1>
+  <p>Use the forms below to call the corresponding API running locally.</p>
+  <section id="temp">
+    <h2>Temperature Converter</h2>
+    <label>Value <input id="tValue" type="number" step="0.01" /></label>
+    <label>From <input id="tFrom" value="C" /></label>
+    <label>To <input id="tTo" value="F" /></label>
+    <button onclick="convertTemp()">Convert</button>
+    <pre id="tOut"></pre>
+  </section>
+
+  <section id="binary">
+    <h2>Binary Search</h2>
+    <label>Array (comma-separated) <input id="bArr" value="1,3,5,7,9" /></label>
+    <label>Target <input id="bTarget" type="number" value="7" /></label>
+    <button onclick="binarySearch()">Search</button>
+    <pre id="bOut"></pre>
+  </section>
+
+  <script src="script.js"></script>
+</body>
+</html>
